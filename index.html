@@ -186,7 +186,7 @@
       <div class="grid three" id="profilesGrid"></div>
     </div></section>
     <section id="contact" class="section soft-section"><div class="wrap">
-      <div class="section-head"><div class="eyebrow">Get in touch</div><h2>Contact</h2><p>Interested in discussing an internship or a project? Use the contact details once configured.</p></div>
+      <div class="section-head"><div class="eyebrow">Get in touch</div><h2>Contact</h2><p>Interested in discussing an internship or a project? Send a message through the contact form when the service is available.</p></div>
       <div class="contact-layout">
         <div class="card contact-box"><div class="tile-icon"><svg><use href="#i-mail"/></svg></div><h3>Connect with me</h3><div class="contact-links" id="contactLinks"></div></div>
         <div class="card contact-box"><form id="contactForm">
@@ -194,7 +194,7 @@
           <label>Subject<input name="subject" required maxlength="150"></label>
           <label>Message<textarea name="message" required maxlength="3000"></textarea></label>
           <button class="btn primary" type="submit"><svg><use href="#i-mail"/></svg> Send message</button>
-          <p class="form-note" id="formNote" role="status">The form opens your email app when a contact email is configured. No messages are sent automatically.</p>
+          <p class="form-note" id="formNote" role="status">Checking contact service availability…</p>
         </form></div>
       </div>
     </div></section>
@@ -373,16 +373,48 @@
       }
       type();
     }
-    $("contactForm").addEventListener("submit", e => {
+    // The Node server serves this page and the contact API from the same origin.
+    let contactReady = false;
+    async function checkContactService(){
+      if(!["http:", "https:"].includes(location.protocol)){
+        $("formNote").textContent = "The contact service requires the portfolio server.";
+        return;
+      }
+      try {
+        const response = await fetch(new URL("api/status", location.href), {cache:"no-store"});
+        const result = response.ok ? await response.json() : null;
+        contactReady = result?.service === "portfolio-contact" && result.ready === true;
+      } catch {}
+      $("formNote").textContent = contactReady
+        ? "Your message will be saved securely for the portfolio owner to review."
+        : "The contact service is unavailable on this preview. No message will be sent.";
+    }
+    checkContactService();
+    $("contactForm").addEventListener("submit", async e => {
       e.preventDefault();
       const f = e.currentTarget;
       if(!f.reportValidity()) return;
-      if(!SETTINGS.email){ $("formNote").textContent = "Contact email has not been configured. No message was sent."; return; }
-      const data = new FormData(f);
-      const subject = encodeURIComponent(data.get("subject"));
-      const body = encodeURIComponent(data.get("message") + "\n\nFrom: " + data.get("name") + "\nEmail: " + data.get("email"));
-      window.location.href = "mailto:" + encodeURIComponent(SETTINGS.email) + "?subject=" + subject + "&body=" + body;
-      $("formNote").textContent = "Your email app should open with the draft. Please send it from there.";
+      if(!contactReady){
+        $("formNote").textContent = "The contact service is unavailable. Your message has not been sent.";
+        return;
+      }
+      const submit = f.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      $("formNote").textContent = "Sending your message…";
+      try {
+        const data = Object.fromEntries(new FormData(f));
+        const response = await fetch(new URL("api/contact", location.href), {
+          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
+        });
+        const result = await response.json();
+        if(!response.ok || !result.ok) throw new Error(result.error || "Unable to send your message.");
+        f.reset();
+        $("formNote").textContent = "Thank you. Your message has been saved for the portfolio owner.";
+      } catch(error) {
+        $("formNote").textContent = error.message || "Unable to send your message. Please try again.";
+      } finally {
+        submit.disabled = false;
+      }
     });
   </script>
 </body>
