@@ -155,7 +155,7 @@
     </div></section>
     <section id="about" class="section soft-section"><div class="wrap">
       <div class="section-head"><div class="eyebrow">Introduction</div><h2>About me</h2></div>
-      <p class="about-copy">I'm a passionate Computer Science Engineering student interested in software development, data structures and algorithms, problem solving, and full-stack web development. I use Python to strengthen my programming foundation and build practical projects to develop my engineering skills. My goal is to become a software engineer who delivers reliable, useful software.</p>
+      <p class="about-copy">I'm a passionate Computer Science Engineering student interested in software development, data structures and algorithms, problem solving, and frontend web development. I use Python to strengthen my programming foundation and build practical projects to develop my engineering skills. My goal is to become a software engineer who delivers reliable, useful software.</p>
       <div class="grid three">
         <article class="card info"><div class="tile-icon"><svg><use href="#i-cap"/></svg></div><h3>Academic foundation</h3><p>Second-year B.Tech student in Computer Science and Engineering at St. Mary's College.</p></article>
         <article class="card info"><div class="tile-icon"><svg><use href="#i-code"/></svg></div><h3>Programming</h3><p>Building confidence with Python, programming fundamentals and algorithmic problem solving.</p></article>
@@ -186,7 +186,7 @@
       <div class="grid three" id="profilesGrid"></div>
     </div></section>
     <section id="contact" class="section soft-section"><div class="wrap">
-      <div class="section-head"><div class="eyebrow">Get in touch</div><h2>Contact</h2><p>Interested in discussing an internship or a project? Send a message through the contact form when the service is available.</p></div>
+      <div class="section-head"><div class="eyebrow">Get in touch</div><h2>Contact</h2><p>Interested in discussing an internship or a project? Use the contact form to open an email draft when my email is configured.</p></div>
       <div class="contact-layout">
         <div class="card contact-box"><div class="tile-icon"><svg><use href="#i-mail"/></svg></div><h3>Connect with me</h3><div class="contact-links" id="contactLinks"></div></div>
         <div class="card contact-box"><form id="contactForm">
@@ -194,7 +194,7 @@
           <label>Subject<input name="subject" required maxlength="150"></label>
           <label>Message<textarea name="message" required maxlength="3000"></textarea></label>
           <button class="btn primary" type="submit"><svg><use href="#i-mail"/></svg> Send message</button>
-          <p class="form-note" id="formNote" role="status">Checking contact service availability…</p>
+          <p class="form-note" id="formNote" role="status">This form opens your email app when a contact email is configured. No messages are sent automatically.</p>
         </form></div>
       </div>
     </div></section>
@@ -224,15 +224,13 @@
       skills: [
         {name:"Programming", items:[["Python",null],["Java",null],["JavaScript",null]]},
         {name:"Frontend", items:[["HTML5",null],["CSS3",null],["JavaScript",null]]},
-        {name:"Backend", items:[["Node.js",null],["Express.js",null]]},
-        {name:"Database", items:[["MongoDB",null],["SQL",null]]},
         {name:"Core concepts", items:[["Data Structures and Algorithms",null],["Object-Oriented Programming",null],["Problem Solving",null]]},
         {name:"Tools", items:[["Git",null],["GitHub",null],["VS Code",null]]}
       ],
       projects: [
         {title:"StudentHub", description:"A student learning dashboard concept for organizing courses, tasks and study progress.", tech:["HTML","CSS","JavaScript"], github:"", demo:""},
-        {title:"Interview Preparation Platform", description:"An AI-powered interview preparation concept with practice questions and feedback workflows.", tech:["JavaScript","Node.js","Express.js"], github:"", demo:""},
-        {title:"MediCare Online", description:"An e-commerce pharmacy platform concept featuring a browsable catalog and shopping cart.", tech:["HTML","CSS","MongoDB"], github:"", demo:""},
+        {title:"Interview Preparation Platform", description:"An AI-powered interview preparation concept with practice questions and feedback workflows.", tech:["HTML","CSS","JavaScript"], github:"", demo:""},
+        {title:"MediCare Online", description:"An e-commerce pharmacy platform concept featuring a browsable catalog and shopping cart.", tech:["HTML","CSS","JavaScript"], github:"", demo:""},
         {title:"Personal Portfolio Website", description:"A responsive portfolio showcasing education, skills and project work with accessible interactions.", tech:["HTML","CSS","JavaScript"], github:"", demo:""}
       ],
       achievements: [
@@ -312,7 +310,7 @@
       if(SETTINGS.resumeUrl){
         const a = document.createElement("a"); a.href = SETTINGS.resumeUrl; a.download = ""; a.click(); return;
       }
-      const text = "Deepika Kuruva\nAspiring Software Engineer\n\nEducation\nB.Tech – Computer Science and Engineering\nSt. Mary's College, 2nd Year\n\nSummary\nPassionate Computer Science Engineering student interested in Software Development, Data Structures and Algorithms, Problem Solving, and Full-Stack Web Development. Continuously learning new technologies and building practical projects to develop strong engineering skills.\n" + (SETTINGS.email ? "\nEmail: " + SETTINGS.email : "");
+      const text = "Deepika Kuruva\nAspiring Software Engineer\n\nEducation\nB.Tech – Computer Science and Engineering\nSt. Mary's College, 2nd Year\n\nSummary\nPassionate Computer Science Engineering student interested in Software Development, Data Structures and Algorithms, Problem Solving, and Frontend Web Development. Continuously learning new technologies and building practical projects to develop strong engineering skills.\n" + (SETTINGS.email ? "\nEmail: " + SETTINGS.email : "");
       const url = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
       const a = document.createElement("a"); a.href = url; a.download = "Deepika-Kuruva-profile-summary.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -359,7 +357,7 @@
       document.querySelectorAll(".section .section-head, .section .card").forEach(el => { el.classList.add("reveal","pending"); observer.observe(el); });
     }
     // Typing is decorative. The role remains visible in the HTML.
-    const phrases = ["Python programming", "Data structures & algorithms", "Full-stack web development"];
+    const phrases = ["Python programming", "Data structures & algorithms", "Frontend web development"];
     if(reduced){ $("typed").textContent = phrases[0]; }
     else {
       let phrase = 0, char = 0, deleting = false;
@@ -373,48 +371,17 @@
       }
       type();
     }
-    // The Node server serves this page and the contact API from the same origin.
-    let contactReady = false;
-    async function checkContactService(){
-      if(!["http:", "https:"].includes(location.protocol)){
-        $("formNote").textContent = "The contact service requires the portfolio server.";
-        return;
-      }
-      try {
-        const response = await fetch(new URL("api/status", location.href), {cache:"no-store"});
-        const result = response.ok ? await response.json() : null;
-        contactReady = result?.service === "portfolio-contact" && result.ready === true;
-      } catch {}
-      $("formNote").textContent = contactReady
-        ? "Your message will be saved securely for the portfolio owner to review."
-        : "The contact service is unavailable on this preview. No message will be sent.";
-    }
-    checkContactService();
-    $("contactForm").addEventListener("submit", async e => {
+    // Static contact form opens the visitor email app when configured.
+    $("contactForm").addEventListener("submit", e => {
       e.preventDefault();
-      const f = e.currentTarget;
-      if(!f.reportValidity()) return;
-      if(!contactReady){
-        $("formNote").textContent = "The contact service is unavailable. Your message has not been sent.";
-        return;
-      }
-      const submit = f.querySelector('button[type="submit"]');
-      submit.disabled = true;
-      $("formNote").textContent = "Sending your message…";
-      try {
-        const data = Object.fromEntries(new FormData(f));
-        const response = await fetch(new URL("api/contact", location.href), {
-          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
-        });
-        const result = await response.json();
-        if(!response.ok || !result.ok) throw new Error(result.error || "Unable to send your message.");
-        f.reset();
-        $("formNote").textContent = "Thank you. Your message has been saved for the portfolio owner.";
-      } catch(error) {
-        $("formNote").textContent = error.message || "Unable to send your message. Please try again.";
-      } finally {
-        submit.disabled = false;
-      }
+      const form = e.currentTarget;
+      if(!form.reportValidity()) return;
+      if(!SETTINGS.email){ $("formNote").textContent = "Contact email has not been configured. No message was sent."; return; }
+      const data = new FormData(form);
+      const subject = encodeURIComponent(data.get("subject"));
+      const body = encodeURIComponent(data.get("message") + String.fromCharCode(10,10) + "From: " + data.get("name") + String.fromCharCode(10) + "Email: " + data.get("email"));
+      window.location.href = "mailto:" + encodeURIComponent(SETTINGS.email) + "?subject=" + subject + "&body=" + body;
+      $("formNote").textContent = "Your email app should open with the draft. Send it from there.";
     });
   </script>
 </body>
